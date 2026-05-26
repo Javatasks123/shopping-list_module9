@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список покупок</title>
+</head>
+<body>
+
+<h1>Список покупок</h1>
+
+<input type="text" id="itemInput" placeholder="Название товара">
+<button onclick="addItem()">Добавить</button>
+
+<ul id="shoppingList"></ul>
+
+<script>
+
+    async function loadItems() {
+        const response = await fetch('/api/items');
+        const items = await response.json();
+
+        const list = document.getElementById('shoppingList');
+        list.innerHTML = '';
+
+        items.forEach(item => {
+
+            const li = document.createElement('li');
+
+            li.innerHTML =
+                (item.bought ? '✅ ' : '') +
+                item.name +
+                ' ' +
+                `<button onclick="buyItem(${item.id})">Куплено</button>` +
+                `<button onclick="deleteItem(${item.id})">Удалить</button>`;
+
+            list.appendChild(li);
+        });
+    }
+
+    async function addItem() {
+
+        const input = document.getElementById('itemInput');
+
+        await fetch('/api/items', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: input.value
+            })
+        });
+
+        input.value = '';
+
+        loadItems();
+    }
+
+    async function deleteItem(id) {
+
+        await fetch(`/api/items/${id}`, {
+            method: 'DELETE'
+        });
+
+        loadItems();
+    }
+
+    async function buyItem(id) {
+
+        await fetch(`/api/items/${id}/buy`, {
+            method: 'PUT'
+        });
+
+        loadItems();
+    }
+
+    loadItems();
+
+</script>
+
+</body>
+</html>
